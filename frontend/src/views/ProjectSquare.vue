@@ -51,10 +51,10 @@
             <el-tag size="small" type="info">{{ p.stage }}</el-tag>
           </div>
           <h4>{{ p.name }}</h4>
-          <p class="intro">{{ p.oneLineIntro }}</p>
+          <p class="intro">{{ p.one_line_intro }}</p>
           <div class="card-footer">
             <span>{{ p.location }} | 融资{{ p.amount }}万</span>
-            <span>👁 {{ p.viewCount }} ⭐ {{ p.favoriteCount }}</span>
+            <span>👁 {{ p.view_count }} ⭐ {{ p.favorite_count }}</span>
           </div>
         </el-card>
       </div>
@@ -65,8 +65,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { api } from '@/api'
 
 const router = useRouter()
 const projects = ref([])
@@ -82,8 +83,30 @@ const filters = ref({
   keyword: '',
 })
 
-function search() { /* TODO: call API */ }
+async function search() {
+  try {
+    const params = {
+      page: page.value,
+      sort: sort.value,
+      ...(filters.value.industry.length && { industry: filters.value.industry.join(',') }),
+      ...(filters.value.location && { location: filters.value.location }),
+      ...(filters.value.stage.length && { stage: filters.value.stage.join(',') }),
+      ...(filters.value.amountRange[0] > 0 && { amount_min: filters.value.amountRange[0] }),
+      ...(filters.value.amountRange[1] < 10000 && { amount_max: filters.value.amountRange[1] }),
+      ...(filters.value.keyword && { keyword: filters.value.keyword }),
+    }
+    const data = await api.getProjects(params)
+    projects.value = data.projects
+    total.value = data.total
+  } catch (e) {
+    console.error('加载项目失败', e)
+  }
+}
+
 function goDetail(id) { router.push(`/project/${id}`) }
+
+onMounted(search)
+watch([sort, page], search)
 </script>
 
 <style scoped>
