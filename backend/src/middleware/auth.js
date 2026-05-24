@@ -5,7 +5,7 @@ function authenticate(req, res, next) {
   if (!token) return res.status(401).json({ error: '未登录' })
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret')
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'xiaotouxia-dev-secret')
     req.user = decoded
     next()
   } catch {

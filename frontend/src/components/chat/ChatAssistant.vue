@@ -47,6 +47,7 @@
 <script setup>
 import { ref, nextTick, watch } from 'vue'
 import { Close } from '@element-plus/icons-vue'
+import { api } from '@/api'
 
 const props = defineProps({ role: { type: String, default: 'investor' } })
 defineEmits(['navigate'])
@@ -54,21 +55,31 @@ defineEmits(['navigate'])
 const open = ref(false)
 const input = ref('')
 const unread = ref(0)
+const loading = ref(false)
+const sessionId = ref(null)
 const messages = ref([
-  { role: 'assistant', type: 'text', content: `您好！我是小投虾助手🦞。请问有什么可以帮助您的？` }
+  { role: 'assistant', type: 'text', content: `您好！我是小投虾助手。请问有什么可以帮助您的？` }
 ])
 const msgRef = ref(null)
 
 async function send() {
-  if (!input.value.trim()) return
-  messages.value.push({ role: 'user', type: 'text', content: input.value })
+  if (!input.value.trim() || loading.value) return
   const text = input.value
+  messages.value.push({ role: 'user', type: 'text', content: text })
   input.value = ''
+  loading.value = true
 
-  // TODO: call OpenClaw Gateway API
-  messages.value.push({ role: 'assistant', type: 'text', content: `收到："${text}"。AI 功能正在接入中...` })
-  await nextTick()
-  msgRef.value.scrollTop = msgRef.value.scrollHeight
+  try {
+    const data = await api.chat(text, sessionId.value, props.role)
+    if (data.sessionId) sessionId.value = data.sessionId
+    messages.value.push({ role: 'assistant', type: data.reply.type || 'text', content: data.reply.content })
+  } catch {
+    messages.value.push({ role: 'assistant', type: 'text', content: '抱歉，AI 服务暂时不可用，请稍后重试。' })
+  } finally {
+    loading.value = false
+    await nextTick()
+    msgRef.value.scrollTop = msgRef.value.scrollHeight
+  }
 }
 
 watch(open, async () => { if (open) { unread.value = 0; await nextTick(); msgRef.value.scrollTop = msgRef.value.scrollHeight } })

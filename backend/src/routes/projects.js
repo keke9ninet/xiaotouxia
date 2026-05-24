@@ -31,7 +31,29 @@ router.get('/', async (req, res) => {
     params.push(Number(limit), (Number(page) - 1) * Number(limit))
 
     const rows = db.prepare(sql).all(...params)
-    res.json({ projects: rows, page: Number(page), total: rows.length })
+
+    // Count with same filters
+    let countSql = `SELECT COUNT(*) as total FROM projects WHERE status = 'approved'`
+    const countParams = []
+    if (industry) {
+      const industries = industry.split(',')
+      countSql += ` AND industry IN (${industries.map(() => '?').join(',')})`
+      countParams.push(...industries)
+    }
+    if (location) { countSql += ` AND location = ?`; countParams.push(location) }
+    if (stage) {
+      const stages = stage.split(',')
+      countSql += ` AND stage IN (${stages.map(() => '?').join(',')})`
+      countParams.push(...stages)
+    }
+    if (amount_min) { countSql += ` AND amount >= ?`; countParams.push(Number(amount_min)) }
+    if (amount_max) { countSql += ` AND amount <= ?`; countParams.push(Number(amount_max)) }
+    if (keyword) { countSql += ` AND (name LIKE ? OR one_line_intro LIKE ?)`; countParams.push(`%${keyword}%`, `%${keyword}%`) }
+    const [{ total }] = countParams.length > 0
+      ? db.prepare(countSql).all(...countParams)
+      : db.prepare(countSql).all()
+
+    res.json({ projects: rows, page: Number(page), total })
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: '获取项目列表失败' })
@@ -54,7 +76,9 @@ router.get('/:id', async (req, res) => {
 router.post('/', authenticate, async (req, res) => {
   try {
     const db = getDB()
-    const { name, industry, location, stage, amount, one_line_intro, team_intro, product_intro, market_analysis, business_model, competition, funding_usage } = req.body
+    const { name, industry, location, stage, amount, one_line_intro,
+      team_intro = '', product_intro = '', market_analysis = '',
+      business_model = '', competition = '', funding_usage = '' } = req.body
     const result = db.prepare(
       `INSERT INTO projects (user_id, name, industry, location, stage, amount, one_line_intro, team_intro, product_intro, market_analysis, business_model, competition, funding_usage, status)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')`
@@ -75,7 +99,9 @@ router.put('/:id', authenticate, async (req, res) => {
     if (!row) return res.status(404).json({ error: '项目不存在' })
     if (row.user_id !== req.user.id) return res.status(403).json({ error: '只能修改自己的项目' })
 
-    const { name, industry, location, stage, amount, one_line_intro, team_intro, product_intro, market_analysis, business_model, competition, funding_usage } = req.body
+    const { name, industry, location, stage, amount, one_line_intro,
+      team_intro = '', product_intro = '', market_analysis = '',
+      business_model = '', competition = '', funding_usage = '' } = req.body
     db.prepare(
       `UPDATE projects SET name=?, industry=?, location=?, stage=?, amount=?, one_line_intro=?, team_intro=?, product_intro=?, market_analysis=?, business_model=?, competition=?, funding_usage=?, updated_at=datetime('now') WHERE id=?`
     ).run(name, industry, location, stage, amount, one_line_intro, team_intro, product_intro, market_analysis, business_model, competition, funding_usage, Number(req.params.id))
