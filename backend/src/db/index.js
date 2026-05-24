@@ -200,7 +200,9 @@ function createDB(rawDB) {
           if (params.length > 0) stmt.bind(params)
           stmt.step()
           stmt.free()
-          return { lastInsertRowid: rawDB.lastInsertRowId, changes: rawDB.getRowsModified() }
+          const idRow = rawDB.exec('SELECT last_insert_rowid() as id')
+          const lastId = idRow?.[0]?.values?.[0]?.[0]
+          return { lastInsertRowid: lastId, changes: rawDB.getRowsModified() }
         },
         bind(params) { stmt.bind(params); return this },
         free() { stmt.free() },

@@ -60,6 +60,34 @@ router.get('/', async (req, res) => {
   }
 })
 
+// GET /api/projects/mine - 我的项目
+router.get('/mine', authenticate, async (req, res) => {
+  try {
+    const db = getDB()
+    const rows = db.prepare(
+      'SELECT id, name, industry, location, stage, status, view_count, favorite_count, comment_count, created_at FROM projects WHERE user_id = ? ORDER BY created_at DESC'
+    ).all(req.user.id)
+    res.json({ projects: rows })
+  } catch (err) {
+    res.status(500).json({ error: '获取我的项目失败' })
+  }
+})
+
+// GET /api/projects/favorites - 我的收藏
+router.get('/favorites', authenticate, async (req, res) => {
+  try {
+    const db = getDB()
+    const rows = db.prepare(
+      `SELECT p.id, p.name, p.industry, p.location, p.stage, p.one_line_intro, p.favorite_count
+       FROM favorites f JOIN projects p ON f.project_id = p.id
+       WHERE f.investor_id = ? ORDER BY f.created_at DESC`
+    ).all(req.user.id)
+    res.json({ favorites: rows })
+  } catch (err) {
+    res.status(500).json({ error: '获取收藏列表失败' })
+  }
+})
+
 // GET /api/projects/:id
 router.get('/:id', async (req, res) => {
   try {

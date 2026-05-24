@@ -13,11 +13,23 @@ function softAuth(req) {
   try { return jwt.verify(token, JWT_SECRET) } catch { return null }
 }
 
-function buildSystemPrompt(user) {
+function buildProjectList(db) {
+  const rows = db.prepare(
+    `SELECT id, name, industry, stage, location, amount, one_line_intro
+     FROM projects WHERE status = 'approved' ORDER BY favorite_count DESC`
+  ).all()
+  return rows.map(p =>
+    `[${p.id}] ${p.name} | ${p.industry} | ${p.stage} | ${p.location} | ${p.amount}万 | ${p.one_line_intro}`
+  ).join('\n')
+}
+
+function buildSystemPrompt(user, db) {
   let prompt = '你是小投虾平台AI助手，帮助投资人和创业者高效对接。回答简洁专业，200字以内。'
+  prompt += '\n\n【重要规则】你只能推荐以下项目库中存在的项目，绝对不能编造、猜测或提及不在列表中的项目名称。如果用户询问的项目不在库中，直接告知未找到。'
+  prompt += '\n\n【平台项目库】\n' + buildProjectList(db)
   if (user) {
     const roleLabel = user.role === 'investor' ? '投资人' : '创业者'
-    prompt += ` 当前对话用户：${user.name}（${roleLabel}${user.company ? '，' + user.company : ''}）。请根据用户身份提供个性化建议，已介绍过的信息不要再询问。`
+    prompt += `\n\n当前对话用户：${user.name}（${roleLabel}${user.company ? '，' + user.company : ''}）。请根据用户身份提供个性化建议，已介绍过的信息不要再询问。`
   }
   return prompt
 }
@@ -37,7 +49,7 @@ router.post('/', async (req, res) => {
     }
 
     // 构建消息列表：system + 历史 + 当前消息
-    const messages = [{ role: 'system', content: buildSystemPrompt(user) }]
+    const messages = [{ role: 'system', content: buildSystemPrompt(user, db) }]
 
     // 加载历史对话
     if (sessionId) {

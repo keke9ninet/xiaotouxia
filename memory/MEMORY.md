@@ -1,3 +1,7 @@
 - [User Profile](user_profile.md) — GitHub: keke9ninet, learning AI SDD+TDD methodology
-- [Project Overview](project_overview.md) — xiaotouxia: AI spec-driven development practice project
+- [Project Overview](project_overview.md) — xiaotouxia: AI spec-driven development practice project, repo at github.com/keke9ninet/xiaotouxia
+- [Bugs Session 2026-05-24](bugs_session_20260524.md) — JWT secret mismatch, pagination total count, sql.js undefined binding, seed data column order
+- [Session 2026-05-24 Part 2](session_20260524_2.md) — DeepSeek AI接入、聊天记忆、AI数据库限定、四个前端页面重写、sql.js修复
+- [Ask Before Edit](feedback_ask_before_edit.md) — 任何文件操作前必须先解释并征得用户同意
+- [Save Command](feedback_save_command.md) — 用户说"保存"时自动保存记忆+提交git
 - [Explain Actions](feedback_explain_actions.md) — Always explain why before every operation

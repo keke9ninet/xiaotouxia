@@ -31,6 +31,8 @@ export const api = {
   getProjects(params)     { return request(`/projects?${new URLSearchParams(params)}`) },
   getProject(id)           { return request(`/projects/${id}`) },
   createProject(data)      { return request('/projects', { method: 'POST', body: JSON.stringify(data) }) },
+  getMyProjects()          { return request('/projects/mine') },
+  getFavorites()           { return request('/projects/favorites') },
 
   // BP 上传与解析
   uploadBP(formData)       {
