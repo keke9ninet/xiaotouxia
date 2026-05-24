@@ -2,6 +2,7 @@ const express = require('express')
 const cors = require('cors')
 const http = require('http')
 const { WebSocketServer } = require('ws')
+const { initDB } = require('./db')
 require('dotenv').config()
 
 const app = express()
@@ -11,6 +12,7 @@ app.use(cors())
 app.use(express.json())
 
 // Routes
+app.use('/api/auth', require('./routes/auth'))
 app.use('/api/projects', require('./routes/projects'))
 app.use('/api/upload', require('./routes/upload'))
 app.use('/api/notifications', require('./routes/notifications'))
@@ -27,5 +29,14 @@ wss.on('connection', (ws, req) => {
   ws.send(JSON.stringify({ type: 'connected', message: 'WebSocket connected' }))
 })
 
+// Make wss accessible to routes
+app.set('wss', wss)
+
+// Init database then start server
 const PORT = process.env.PORT || 3000
-server.listen(PORT, () => console.log(`小投虾后端运行在 http://localhost:${PORT}`))
+initDB().then(() => {
+  server.listen(PORT, () => console.log(`小投虾后端运行在 http://localhost:${PORT}`))
+}).catch(err => {
+  console.error('数据库初始化失败:', err)
+  process.exit(1)
+})
