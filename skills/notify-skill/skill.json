@@ -1,0 +1,7 @@
+{
+  "name": "notify-skill",
+  "version": "1.0.0",
+  "description": "小投虾消息提醒服务 - 评论推送、预约通知、状态变更提醒",
+  "tools": ["getUnread", "markRead", "sendNotification"],
+  "triggers": ["消息", "通知", "提醒", "有评论", "预约"]
+}

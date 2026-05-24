@@ -1,0 +1,7 @@
+{
+  "name": "investor-skill",
+  "version": "1.0.0",
+  "description": "小投虾投资人服务 - 智能筛选项目、查看BP、收藏与预约",
+  "tools": ["searchProjects", "viewProject", "addFavorite", "bookMeeting"],
+  "triggers": ["找项目", "筛选", "硬科技", "天使轮", "A轮", "收藏", "预约", "BP", "项目详情"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "project-skill",
+  "version": "1.0.0",
+  "description": "小投虾项目方服务 - BP上传解析、对话式资料补全、审核状态查询",
+  "tools": ["processBP", "fillProjectInfo", "checkStatus", "getProjectStats"],
+  "triggers": ["上传BP", "提交项目", "审核", "资料", "解析", "补充信息", "项目状态"]
+}
